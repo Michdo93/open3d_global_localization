@@ -1,0 +1,14 @@
+open3d_global_localization:
+  ros__parameters:
+    path_map: "/ABSOLUTE/PATH/TO/YOUR_MAP.pcd"
+    voxelsize_coarse: 0.2
+    voxelsize_fine: 0.05
+    threshold_fitness: 0.9
+    threshold_fitness_init: 0.9
+    pcd_queue_maxsize: 5
+    maxpoints_source: 50000
+    maxpoints_target: 200000
+    loc_frequence: 2.0
+    confidence_loc_th: 0.6
+    dis_updatemap: 5.0
+    save_scan: false

@@ -1,0 +1,26 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>open3d_global_localization</name>
+  <version>0.0.1</version>
+  <description>ROS2 port of global_localization using Open3D, open3d_registration and open3d_conversions.</description>
+  <maintainer email="you@example.com">you</maintainer>
+  <license>Apache-2.0</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <depend>rclcpp</depend>
+  <depend>nav_msgs</depend>
+  <depend>sensor_msgs</depend>
+  <depend>geometry_msgs</depend>
+  <depend>tf2</depend>
+  <depend>tf2_ros</depend>
+  <depend>tf2_eigen</depend>
+  <depend>Eigen3</depend>
+  <depend>Open3D</depend>
+
+  <!-- Your two libs -->
+  <depend>open3d_conversions</depend>
+  <depend>open3d_registration</depend>
+
+  <export/>
+</package>
