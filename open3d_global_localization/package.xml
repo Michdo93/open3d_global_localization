@@ -22,5 +22,7 @@
   <depend>open3d_conversions</depend>
   <depend>open3d_registration</depend>
 
-  <export/>
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
 </package>
