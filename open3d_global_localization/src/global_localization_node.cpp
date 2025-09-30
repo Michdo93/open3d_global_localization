@@ -182,11 +182,10 @@ private:
     pub_odom2map_->publish(odom2map);
 
     // Broadcast TF map->odom
-    geometry_msgs::msg::TransformStamped ts;
+    geometry_msgs::msg::TransformStamped ts = tf2::eigenToTransform(iso_o2m);
     ts.header.stamp = msg->header.stamp;
     ts.header.frame_id = "map";
     ts.child_frame_id = "odom";
-    tf2::transformToMsg(iso_o2m, ts.transform);
     tf_broadcaster_->sendTransform(ts);
 
     // Confidence + latency (filled by localization loop)
