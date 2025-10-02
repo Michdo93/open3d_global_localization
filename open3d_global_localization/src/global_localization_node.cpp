@@ -20,6 +20,7 @@
 
 #include <Eigen/Core>
 #include <Eigen/Dense>
+#include <Eigen/Geometry>
 #include <open3d/Open3D.h>
 
 #include "open3d_registration/open3d_registration.hpp"
@@ -60,6 +61,26 @@ public:
     confidence_loc_th_    = declare_parameter<double>("confidence_loc_th", 0.6);
     dis_updatemap_        = declare_parameter<double>("dis_updatemap", 5.0);
     save_scan_            = declare_parameter<bool>("save_scan", false);
+
+    // Read initial pose from params: [x, y, z, roll, pitch, yaw] (radians)
+    auto init_list = declare_parameter<std::vector<double>>(
+        "initialpose", std::vector<double>{0.0, 0.0, 0.0, 0.0, 0.0, 0.0});
+
+    if (init_list.size() == 6) {
+      const double x = init_list[0], y = init_list[1], z = init_list[2];
+      const double roll = init_list[3], pitch = init_list[4], yaw = init_list[5];
+
+      Eigen::AngleAxisd Rx(roll,  Eigen::Vector3d::UnitX());
+      Eigen::AngleAxisd Ry(pitch, Eigen::Vector3d::UnitY());
+      Eigen::AngleAxisd Rz(yaw,   Eigen::Vector3d::UnitZ());
+
+      // Convert to rotation matrix
+      Eigen::Matrix3d R = (Rz * Ry * Rx).toRotationMatrix();
+
+      mat_initialpose_.setIdentity();
+      mat_initialpose_.block<3,3>(0,0) = R;
+      mat_initialpose_.block<3,1>(0,3) = Eigen::Vector3d(x, y, z);
+    }
 
     // tf buffer/listener + broadcasters
     tf_buffer_ = std::make_unique<tf2_ros::Buffer>(this->get_clock());
