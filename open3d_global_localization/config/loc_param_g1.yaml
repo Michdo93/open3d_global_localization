@@ -2,7 +2,7 @@ open3d_global_localization:
   ros__parameters:
     # Map path: keep it absolute so the node can read it directly
     # (works nicely with your sim script that writes /tmp/sim_map.ply)
-    path_map: "/tmp/sim_map.ply"
+    path_map: "/home/user/ros2_ws/src/open3d_tests/pcds/g1_map.pcd"
 
     # Initial pose [x, y, z, roll, pitch, yaw] (radians)
     initialpose: [0.0, 0.0, 0.2, 0.0, 0.0, 0.0]
