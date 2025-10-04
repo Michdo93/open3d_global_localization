@@ -36,4 +36,4 @@ open3d_global_localization:
     dis_updatemap: 3.5
 
     # Clock
-    use_sim_time: false
+    use_sim_time: true

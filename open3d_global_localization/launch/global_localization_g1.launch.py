@@ -42,6 +42,25 @@ def generate_launch_description():
                        'motion_link', 'base_link'],
             output='screen',
         ),
+        # MIG Added to connect everything body -> motion_link
+        Node(
+            package='tf2_ros',
+            executable='static_transform_publisher',
+            name='base_center_broadcaster',
+            arguments=['0', '0', '0',
+                       '0', '0', '0', '1',
+                       'body', 'motion_link'],
+            output='screen',
+        ),
+        Node(
+            package='tf2_ros',
+            executable='static_transform_publisher',
+            name='base_center_broadcaster',
+            arguments=['0', '0', '0',
+                       '0', '0', '0', '1',
+                       'imu_link', 'livox_frame'],
+            output='screen',
+        ),
 
         # --- Global localization node ---
         Node(
@@ -51,7 +70,7 @@ def generate_launch_description():
             parameters=[
                 cfg_path,
                 # keep explicit here for clarity; also present in YAML
-                {'use_sim_time': False},
+                {'use_sim_time': True},
             ],
             output='screen',
         ),
