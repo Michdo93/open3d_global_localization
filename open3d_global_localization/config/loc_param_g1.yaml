@@ -1,39 +1,46 @@
 open3d_global_localization:
   ros__parameters:
-    # Map path: keep it absolute so the node can read it directly
-    # (works nicely with your sim script that writes /tmp/sim_map.ply)
+    # --- Map & time ---
     path_map: "/home/user/ros2_ws/src/open3d_tests/pcds/g1_map.pcd"
+    use_sim_time: true   # keep if you run in sim
 
-    # Initial pose [x, y, z, roll, pitch, yaw] (radians)
+    # --- Initial pose [x,y,z, roll,pitch,yaw] in radians ---
     initialpose: [0.0, 0.0, 0.2, 0.0, 0.0, 0.0]
 
-    # Queue & voxel settings
+    # --- Queues & voxel sizes ---
     pcd_queue_maxsize: 10
     voxelsize_coarse: 0.15
-    voxelsize_fine: 0.10
+    voxelsize_fine:  0.10
 
-    # ICP fitness thresholds
-    threshold_fitness: 0.5
-    threshold_fitness_init: 0.5
+    # --- ICP thresholds ---
+    # Make the first update after a reset stricter than normal tracking
+    threshold_fitness:       0.60   # normal updates
+    threshold_fitness_init:  0.90   # first update after /initialpose
 
-    # ICP loop period (seconds per update) — 0.4 ≈ 2.5 Hz
-    loc_frequence: 0.4
+    # --- ICP loop period (seconds/update) ---
+    loc_frequence: 0.4       # ≈ 2.5 Hz
 
-    save_scan: false
-    # Not used by your node right now, harmless to keep for parity
-    hidden_removal: false
-
+    # --- Downsampling caps ---
     maxpoints_source: 80000
     maxpoints_target: 400000
 
-    # (Currently unused unless you wire the Kalman filtering)
-    filter_odom2map: false
-    kalman_processVar2: 0.001
-    kalman_estimatedMeasVar2: 0.02
+    # --- Reset behavior & motion gating (new) ---
+    reset_warmup_scans: 3    # number of fresh scans to wait after /initialpose
+    max_step_m:   0.50       # per-iteration max translation accepted
+    max_step_deg: 5.0        # per-iteration max rotation accepted
 
-    # Confidence & submap update
+    # --- Submap viz window (new) ---
+    # Set to 0 to publish the full fine map as /submap
+    submap_extent_xy: 15.0
+    submap_extent_z:  5.0
+
+    # --- Confidence & map update (kept for parity) ---
     confidence_loc_th: 0.7
     dis_updatemap: 3.5
 
-    # Clock
-    use_sim_time: true
+    # --- Misc ---
+    save_scan: false
+    hidden_removal: false   # ignored by the node (harmless)
+    filter_odom2map: false  # ignored unless you wire the Kalman filter
+    kalman_processVar2: 0.001
+    kalman_estimatedMeasVar2: 0.02

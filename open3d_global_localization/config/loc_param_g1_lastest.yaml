@@ -1,0 +1,43 @@
+open3d_global_localization:
+  ros__parameters:
+    # --- Map & time ---
+    path_map: "/home/user/ros2_ws/src/open3d_tests/pcds/g1_map.pcd"
+    use_sim_time: true          # keep true if a /clock is being published
+
+    # --- Initial pose [x,y,z, roll,pitch,yaw] (radians) ---
+    initialpose: [0.0, 0.0, 0.2, 0.0, 0.0, 0.0]
+
+    # --- Queues & voxel sizes ---
+    pcd_queue_maxsize: 10
+    voxelsize_coarse: 0.15
+    voxelsize_fine:  0.10
+
+    # --- ICP thresholds ---
+    # First update after /initialpose is stricter than normal tracking
+    threshold_fitness:       0.55    # normal updates
+    threshold_fitness_init:  0.85    # first update after reset
+
+    # --- ICP loop period (seconds/update) ---
+    # Lower = faster; 0.12 ≈ ~8.3 Hz
+    loc_frequence: 0.12
+
+    # --- Downsampling caps ---
+    maxpoints_source: 60000
+    maxpoints_target: 300000
+
+    # --- Reset behavior & motion gating (new) ---
+    reset_warmup_scans: 3    # number of fresh scans to wait after /initialpose
+    max_step_m:   1.0        # per-iteration max translation accepted
+    max_step_deg: 15.0       # per-iteration max rotation accepted
+
+    # --- Submap visualization window (new) ---
+    # Set either to 0 to publish the full fine map as /submap
+    submap_extent_xy: 12.0
+    submap_extent_z:  4.0
+
+    # --- Confidence & map update (kept for parity with your config) ---
+    confidence_loc_th: 0.7
+    dis_updatemap: 3.5
+
+    # --- Misc ---
+    save_scan: false

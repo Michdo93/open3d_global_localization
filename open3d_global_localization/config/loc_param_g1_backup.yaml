@@ -1,0 +1,39 @@
+open3d_global_localization:
+  ros__parameters:
+    # Map path: keep it absolute so the node can read it directly
+    # (works nicely with your sim script that writes /tmp/sim_map.ply)
+    path_map: "/home/user/ros2_ws/src/open3d_tests/pcds/g1_map.pcd"
+
+    # Initial pose [x, y, z, roll, pitch, yaw] (radians)
+    initialpose: [0.0, 0.0, 0.2, 0.0, 0.0, 0.0]
+
+    # Queue & voxel settings
+    pcd_queue_maxsize: 10
+    voxelsize_coarse: 0.15
+    voxelsize_fine: 0.10
+
+    # ICP fitness thresholds
+    threshold_fitness: 0.5
+    threshold_fitness_init: 0.5
+
+    # ICP loop period (seconds per update) — 0.4 ≈ 2.5 Hz
+    loc_frequence: 0.4
+
+    save_scan: false
+    # Not used by your node right now, harmless to keep for parity
+    hidden_removal: false
+
+    maxpoints_source: 80000
+    maxpoints_target: 400000
+
+    # (Currently unused unless you wire the Kalman filtering)
+    filter_odom2map: false
+    kalman_processVar2: 0.001
+    kalman_estimatedMeasVar2: 0.02
+
+    # Confidence & submap update
+    confidence_loc_th: 0.7
+    dis_updatemap: 3.5
+
+    # Clock
+    use_sim_time: true
