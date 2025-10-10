@@ -15,23 +15,9 @@ def generate_launch_description():
             name='camera_init2odom',
             arguments=['0', '0', '0.1',  # x y z
                        '0', '0', '0', '1',  # qx qy qz qw
-                       'base_link', 'imu_link'],
+                       'base_link', 'livox_frame'],
             output='screen',
         ),
-        # base_link -> imu_link
-        Node(
-            package='tf2_ros',
-            executable='static_transform_publisher',
-            name='imulink2baselink',
-            arguments=['0', '0', '0.05',
-                       '0', '0', '0', '1',
-                       'imu_link', 'livox_frame'],
-            output='screen',
-        ),
-        Node(
-        package='rviz2',
-        executable='rviz2',
-        arguments=['-d', "/home/user/ros2_ws/src/fast_lio_ros2/rviz/loc_only.rviz"]
-        ),
+
 
     ])

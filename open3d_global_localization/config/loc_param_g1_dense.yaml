@@ -12,7 +12,37 @@ open3d_global_localization:
     pcd_queue_maxsize: 10
     #voxelsize_coarse: 0.15
     #voxelsize_fine:  0.10
+// subscriptions:
+if (!use_odometry && !imu_topic.empty()) {
+  sub_imu_ = this->create_subscription<sensor_msgs::msg::Imu>(
+      imu_topic, 10, imu_cbk);
+}
 
+// and only create the odom sub when using odometry:
+if (use_odometry) {
+  sub_odom_ = this->create_subscription<nav_msgs::msg::Odometry>(
+      odom_topic, rclcpp::SensorDataQoS(), odomCb);
+}// subscriptions:
+if (!use_odometry && !imu_topic.empty()) {
+  sub_imu_ = this->create_subscription<sensor_msgs::msg::Imu>(
+      imu_topic, 10, imu_cbk);
+}
+
+// and only create the odom sub when using odometry:
+if (use_odometry) {
+  sub_odom_ = this->create_subscription<nav_msgs::msg::Odometry>(
+      odom_topic, rclcpp::SensorDataQoS(), odomCb);
+}// subscriptions:
+if (!use_odometry && !imu_topic.empty()) {
+  sub_imu_ = this->create_subscription<sensor_msgs::msg::Imu>(
+      imu_topic, 10, imu_cbk);
+}
+
+// and only create the odom sub when using odometry:
+if (use_odometry) {
+  sub_odom_ = this->create_subscription<nav_msgs::msg::Odometry>(
+      odom_topic, rclcpp::SensorDataQoS(), odomCb);
+}
     voxelsize_coarse: 0.20
     voxelsize_fine:  0.12
     max_step_m:      1.00

@@ -3,7 +3,7 @@ open3d_global_localization:
     # --- Map & time ---
     path_map: "/home/user/ros2_ws/src/fast_lio_ros2/map_oct9.pcd"
     #path_map: "/home/user/ros2_ws/src/open3d_tests/pcds/map_dense.pcd"
-    use_sim_time: true   # keep if you run in sim
+    use_sim_time: True   # keep if you run in sim
 
     # --- Initial pose [x,y,z, roll,pitch,yaw] in radians ---
     initialpose: [0.0, 0.0, 0.2, 0.0, 0.0, 0.0]
