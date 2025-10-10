@@ -223,8 +223,15 @@ private:
     Eigen::Matrix4d mat_imulink2baselink = Eigen::Matrix4d::Identity();
     mat_baselink2odom_ = mat_imulink2odom * mat_imulink2baselink.inverse();
 
+    // --- LOCKED READ of map->odom estimate ---
+    Eigen::Matrix4d o2m;
+    {
+      std::scoped_lock lk(odom2map_mtx_);
+      o2m = mat_odom2map_;
+    }
+
     // baselink->map
-    mat_baselink2map_ = mat_odom2map_ * mat_baselink2odom_;
+    mat_baselink2map_ = o2m * mat_baselink2odom_;
 
     // Publish baselink->map odom
     nav_msgs::msg::Odometry bl2map;
@@ -239,14 +246,14 @@ private:
     // Publish odom->map odom
     nav_msgs::msg::Odometry odom2map;
     Eigen::Isometry3d iso_o2m = Eigen::Isometry3d::Identity();
-    iso_o2m.matrix() = mat_odom2map_;
+    iso_o2m.matrix() = o2m;
     odom2map.pose.pose = tf2::toMsg(iso_o2m);
     odom2map.header.frame_id = "map";
     odom2map.child_frame_id = "odom";
     odom2map.header.stamp = msg->header.stamp;
     pub_odom2map_->publish(odom2map);
 
-    // Broadcast TF map->odom
+    // Broadcast TF map -> odom
     geometry_msgs::msg::TransformStamped ts = tf2::eigenToTransform(iso_o2m);
     ts.header.stamp = msg->header.stamp;
     ts.header.frame_id = "map";
@@ -351,15 +358,12 @@ private:
         continue;
       }
 
-      // Target is the (optionally cropped) map in map frame
+      // Target is the fine map (crop only for viz later)
       std::shared_ptr<open3d::geometry::PointCloud> target(
           new open3d::geometry::PointCloud);
-      {
-        // For ICP we use fine map (crop later for viz if desired)
-        *target = *pcd_map_fine_;
-      }
+      *target = *pcd_map_fine_;
 
-      // Downsample source
+      // Downsample source & limit max points
       *source = *source->VoxelDownSample(voxelsize_fine_);
       if (source->points_.size() > static_cast<size_t>(maxpoints_source_)) {
         source = source->RandomDownSample(double(maxpoints_source_) /
@@ -370,35 +374,42 @@ private:
                                           target->points_.size());
       }
 
-      // Get current guess
+      // --- Current guess (map<-odom = mat_odom2map_) ---
       Eigen::Matrix4d guess;
       {
         std::scoped_lock lk(odom2map_mtx_);
         guess = mat_odom2map_;
       }
 
-      // One-shot ICP refinement around current guess
-      auto result =
-          pcd_tools::RegistrationIcp(source, target, voxelsize_fine_ * 2.0,
-                                     guess, /*point-to-plane*/ 1, /*iters*/ 30);
+      // --- ICP around guess ---
+      auto result = pcd_tools::RegistrationIcp(
+          source, target, voxelsize_fine_ * 2.0, guess,
+          /*point-to-plane*/ 1, /*iters*/ 30);
 
-      // Evaluate and decide whether to accept update
+      // Compose new estimate: delta * guess
+      Eigen::Matrix4d new_estimate = result.transformation_ * guess;
+
+      // Evaluate composed transform
       auto eval = open3d::pipelines::registration::EvaluateRegistration(
-          *source, *target, voxelsize_fine_ * 4.0, result.transformation_);
-
+          *source, *target, voxelsize_fine_ * 4.0, new_estimate);
       current_fitness_ = eval.fitness_;
 
-      // Step diagnostics relative to the guess
-      Eigen::Matrix4d delta = result.transformation_ * guess.inverse();
+      // Step diagnostics w.r.t. guess
+      Eigen::Matrix4d delta = new_estimate * guess.inverse();
       double step_trans = delta.block<3, 1>(0, 3).norm();
       double step_rot = rotAngleDeg(delta.block<3, 3>(0, 0));
+
+      RCLCPP_DEBUG(get_logger(),
+                   "ICP: fit=%.3f step=%.3fm %.2f° (guess T=[%.2f %.2f %.2f])",
+                   current_fitness_, step_trans, step_rot, guess(0, 3),
+                   guess(1, 3), guess(2, 3));
 
       bool accept = false;
       if (reset_mode_) {
         // stricter acceptance for the first alignment after a reset
         if (current_fitness_ > threshold_fitness_init_) {
           std::scoped_lock lk(odom2map_mtx_);
-          mat_odom2map_ = result.transformation_;
+          mat_odom2map_ = new_estimate; // commit composed estimate
           reset_mode_ = false;
           accept = true;
           RCLCPP_INFO(get_logger(),
@@ -411,20 +422,27 @@ private:
               current_fitness_, threshold_fitness_init_);
         }
       } else {
-        // normal tracking
+        // normal tracking with step gating
         if (current_fitness_ > threshold_fitness_ && step_trans < max_step_m_ &&
             step_rot < max_step_deg_) {
           std::scoped_lock lk(odom2map_mtx_);
-          mat_odom2map_ = result.transformation_;
+          mat_odom2map_ = new_estimate; // commit composed estimate
           accept = true;
+        } else {
+          RCLCPP_DEBUG(get_logger(),
+                       "Reject update: fit=%.3f (th=%.3f) step=%.3fm %.2f° "
+                       "(limits=%.2fm %.2f°)",
+                       current_fitness_, threshold_fitness_, step_trans,
+                       step_rot, max_step_m_, max_step_deg_);
         }
       }
 
       // --- Visualization outputs ---
+
       // Publish transformed source in map frame (scan2map)
       {
         auto source_in_map = *source;
-        source_in_map.Transform(result.transformation_);
+        source_in_map.Transform(new_estimate);
         sensor_msgs::msg::PointCloud2 pc2_scan2map;
         open3d_conversions::open3dToRos(source_in_map, pc2_scan2map);
         pc2_scan2map.header.frame_id = "map";
@@ -432,12 +450,12 @@ private:
         pub_scan2map_->publish(pc2_scan2map);
       }
 
-      // Publish a "submap" (cropped around current estimate) for context
+      // Publish a submap (cropped around current estimate) for context
       {
         std::shared_ptr<open3d::geometry::PointCloud> sub(
             new open3d::geometry::PointCloud);
         if (submap_extent_xy_ > 0.0 && submap_extent_z_ > 0.0) {
-          Eigen::Vector3d c = result.transformation_.block<3, 1>(0, 3);
+          Eigen::Vector3d c = new_estimate.block<3, 1>(0, 3);
           open3d::geometry::AxisAlignedBoundingBox aabb(
               c - Eigen::Vector3d(submap_extent_xy_, submap_extent_xy_,
                                   submap_extent_z_),
@@ -454,8 +472,8 @@ private:
         pub_submap_->publish(pc2_sub);
       }
 
-      loop.sleep();
       (void)accept;
+      loop.sleep();
     }
   }
 

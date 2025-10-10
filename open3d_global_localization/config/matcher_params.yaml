@@ -1,0 +1,40 @@
+ros2_laser_scan_matcher:
+  ros__parameters:
+    publish_odom: "/Odometry"     # set empty "" to disable
+    publish_tf: true
+
+    base_frame: "livox_frame"
+    odom_frame: "odom"
+    map_frame:  "map"
+    laser_frame: "livox_frame"          # set to your actual laser frame
+
+    kf_dist_linear: 0.10
+    kf_dist_angular: 0.174532925   # 10 deg in rad
+
+    # --- CSM parameters ---
+    max_angular_correction_deg: 45.0
+    max_linear_correction: 0.5
+    max_iterations: 10
+    epsilon_xy: 1.0e-6
+    epsilon_theta: 1.0e-6
+    max_correspondence_dist: 0.3
+    sigma: 0.01
+    use_corr_tricks: 1
+    restart: 0
+    restart_threshold_mean_error: 0.01
+    restart_dt: 1.0
+    restart_dtheta: 0.1
+    clustering_threshold: 0.25
+    orientation_neighbourhood: 20
+    use_point_to_line_distance: 1
+    do_alpha_test: 0
+    do_alpha_test_thresholdDeg: 20.0
+    outliers_maxPerc: 0.9
+    outliers_adaptive_order: 0.7
+    outliers_adaptive_mult: 2.0
+    do_visibility_test: 0
+    outliers_remove_doubles: 1
+    do_compute_covariance: 0
+    debug_verify_tricks: 0
+    use_ml_weights: 0
+    use_sigma_weights: 0

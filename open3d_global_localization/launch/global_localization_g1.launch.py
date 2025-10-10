@@ -8,20 +8,12 @@ def generate_launch_description():
     pkg = 'open3d_global_localization'
     pkg_share = get_package_share_directory(pkg)
 
-    cfg_path = os.path.join(pkg_share, 'config', 'loc_param_g1.yaml')
+    #cfg_path = os.path.join(pkg_share, 'config', 'loc_param_g1.yaml')
+    cfg_path = os.path.join(pkg_share, 'config', 'loc_param_g1_dense.yaml')
 
     return LaunchDescription([
         # --- Static TFs (identity) ---
-        # odom -> camera_init
-        Node(
-            package='tf2_ros',
-            executable='static_transform_publisher',
-            name='camera_init2odom',
-            arguments=['0', '0', '0',  # x y z
-                       '0', '0', '0', '1',  # qx qy qz qw
-                       'odom', 'camera_init'],
-            output='screen',
-        ),
+
         # base_link -> imu_link
         Node(
             package='tf2_ros',
@@ -32,26 +24,7 @@ def generate_launch_description():
                        'base_link', 'imu_link'],
             output='screen',
         ),
-        # motion_link -> base_link
-        Node(
-            package='tf2_ros',
-            executable='static_transform_publisher',
-            name='base_center_broadcaster',
-            arguments=['0', '0', '0',
-                       '0', '0', '0', '1',
-                       'motion_link', 'base_link'],
-            output='screen',
-        ),
-        # MIG Added to connect everything body -> motion_link
-        Node(
-            package='tf2_ros',
-            executable='static_transform_publisher',
-            name='base_center_broadcaster',
-            arguments=['0', '0', '0',
-                       '0', '0', '0', '1',
-                       'body', 'motion_link'],
-            output='screen',
-        ),
+
         Node(
             package='tf2_ros',
             executable='static_transform_publisher',
